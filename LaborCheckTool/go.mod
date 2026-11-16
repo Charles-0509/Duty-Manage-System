@@ -1,8 +1,8 @@
 module labor-check-tool
 
-go 1.26.10
+go 1.26.11
 
-require github.com/xuri/excelize/v2 v2.11.1-0.20260930021559-01a9ff32fb3c
+require github.com/xuri/excelize/v2 v2.11.1-0.20261003002531-6258dcebc4e2
 
 require (
 	github.com/richardlehane/mscfb v1.0.8 // indirect
@@ -10,7 +10,7 @@ require (
 	github.com/tiendc/go-deepcopy v1.7.2 // indirect
 	github.com/xuri/efp v0.0.2 // indirect
 	github.com/xuri/nfp v0.0.2-0.20250530014748-2ddeb826f9a9 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.58.1-0.20261009181718-2f1f834330b2 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 )
