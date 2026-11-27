@@ -270,7 +270,7 @@ onMounted(async () => {
       <el-form label-position="top" class="conditions-grid">
         <el-form-item label="申报月份"><el-date-picker v-model="conditions.outputMonth" type="month" value-format="YYYY-MM" :disabled="Boolean(detail) || archived" @change="monthChanged" /></el-form-item>
         <el-form-item label="实际统计期间"><el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" :disabled="!canEdit" @change="rangeChanged" /></el-form-item>
-        <el-form-item label="项目管理薪酬"><div class="inline-fields"><el-switch v-model="conditions.includeManagement" :disabled="!canEdit" /><el-input-number v-model="conditions.managementMonths" :min="1" :max="12" :disabled="!canEdit || !conditions.includeManagement" /><span>个月</span></div></el-form-item>
+        <el-form-item label="项目管理薪酬"><div class="inline-fields"><el-switch v-model="conditions.includeManagement" :disabled="!canEdit" /><el-input-number v-model="conditions.managementMonths" :min="0.5" :max="12" :step="0.5" :precision="1" step-strictly :disabled="!canEdit || !conditions.includeManagement" /><span>个月</span></div></el-form-item>
         <el-form-item label="目标总额"><el-input v-model="targetTotal" inputmode="decimal" placeholder="请手动填写" :disabled="!canEdit" /></el-form-item>
       </el-form>
       <div v-if="canEdit" class="orders-section">

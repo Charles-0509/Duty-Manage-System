@@ -214,9 +214,13 @@ func (s *server) handleFinanceSummary(c *gin.Context) {
 	}
 	workOrderIDs := splitQueryList(c.Query("workOrderIds"))
 	includeManagement := strings.EqualFold(strings.TrimSpace(c.Query("includeManagement")), "true")
-	managementMonths, err := strconv.Atoi(strings.TrimSpace(c.Query("managementMonths")))
-	if err != nil || managementMonths < 0 {
-		managementMonths = 0
+	managementMonths := 0.0
+	if includeManagement {
+		managementMonths, err = strconv.ParseFloat(strings.TrimSpace(c.Query("managementMonths")), 64)
+		if err != nil || !store.ValidManagementMonths(managementMonths, 24) {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "项目管理薪酬月数必须在0至24之间，且为0.5个月的整数倍"})
+			return
+		}
 	}
 	data, err := s.storeFor(c).GetFinanceSummaryForRange(startDate, endDate, workOrderIDs, includeManagement, managementMonths, targetUser.RealName, targetUser.Role)
 	if err != nil {

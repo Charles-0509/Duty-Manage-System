@@ -47,9 +47,9 @@ func TestFinanceMembersMatchIndividualQueriesAndCurrentFilters(t *testing.T) {
 	for _, test := range []struct {
 		start, end string
 		include    bool
-		months     int
+		months     float64
 		orders     []string
-	}{{"2026-09-07", "2026-09-08", true, 1, []string{order.ID}}, {"2026-09-07", "2026-09-08", false, 1, nil}, {"2026-09-08", "2026-09-08", true, 2, []string{order.ID}}} {
+	}{{"2026-09-07", "2026-09-08", true, 1, []string{order.ID}}, {"2026-09-07", "2026-09-08", false, 1, nil}, {"2026-09-08", "2026-09-08", true, 2.5, []string{order.ID}}} {
 		summary, err := s.GetFinanceSummaryForRange(test.start, test.end, test.orders, test.include, test.months, "", "ADMIN")
 		if err != nil {
 			t.Fatal(err)

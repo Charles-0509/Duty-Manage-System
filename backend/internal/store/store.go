@@ -1153,7 +1153,7 @@ func (s *Store) GetDashboard(includeWorkOrders bool) (types.DashboardResponse, e
 	}, nil
 }
 
-func (s *Store) GetFinanceSummaryForRange(startDate, endDate string, workOrderIDs []string, includeManagement bool, managementMonths int, realName, role string) (types.FinanceSummaryResponse, error) {
+func (s *Store) GetFinanceSummaryForRange(startDate, endDate string, workOrderIDs []string, includeManagement bool, managementMonths float64, realName, role string) (types.FinanceSummaryResponse, error) {
 	start, end, err := parseAllowedDateRange(startDate, endDate)
 	if err != nil {
 		return types.FinanceSummaryResponse{}, err
@@ -1201,7 +1201,7 @@ func (s *Store) GetFinanceSummaryForRange(startDate, endDate string, workOrderID
 	}, nil
 }
 
-func (s *Store) getAggregateFinanceSummaryForRange(startDate, endDate string, start, end time.Time, workOrders []types.WorkOrder, includeManagement bool, managementMonths int) (types.FinanceSummaryResponse, error) {
+func (s *Store) getAggregateFinanceSummaryForRange(startDate, endDate string, start, end time.Time, workOrders []types.WorkOrder, includeManagement bool, managementMonths float64) (types.FinanceSummaryResponse, error) {
 	users, err := s.financeSummaryUsers()
 	if err != nil {
 		return types.FinanceSummaryResponse{}, err

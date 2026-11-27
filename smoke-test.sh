@@ -481,7 +481,7 @@ await step('finance statistics and monthly source snapshot use the same range', 
     endDate: '2026-08-23',
     workOrderIds: [includedWorkOrder.id],
     includeManagement: true,
-    managementMonths: 1,
+    managementMonths: 0.5,
   }
   const params = new URLSearchParams({ ...conditions, workOrderIds: includedWorkOrder.id })
   const summary = await request(`/api/finance?${params}`)

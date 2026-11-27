@@ -2,6 +2,7 @@ package store
 
 import (
 	"fmt"
+	"math"
 )
 
 // RateConfig holds the semester-level payout rates used by finance summaries,
@@ -59,9 +60,13 @@ func (r RateConfig) mgmtCentsForRole(role string) int64 {
 	}
 }
 
-func (s *Store) calculateManagementAmountForMonthCount(role string, months int) float64 {
+func ValidManagementMonths(months, max float64) bool {
+	return months >= 0 && months <= max && math.Mod(months*2, 1) == 0
+}
+
+func (s *Store) calculateManagementAmountForMonthCount(role string, months float64) float64 {
 	if months <= 0 {
 		return 0
 	}
-	return float64(months) * float64(s.rates.mgmtCentsForRole(role)) / 100
+	return months * float64(s.rates.mgmtCentsForRole(role)) / 100
 }

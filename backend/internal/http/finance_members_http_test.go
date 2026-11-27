@@ -32,7 +32,7 @@ func TestFinanceMemberPayIsOnlyReturnedForAuthorizedAggregateViews(t *testing.T)
 		t.Fatal(err)
 	}
 	router := NewRouter(cfg, s)
-	query := "/api/finance?startDate=2026-09-07&endDate=2026-09-08&includeManagement=true&managementMonths=1&workOrderIds=" + order.ID
+	query := "/api/finance?startDate=2026-09-07&endDate=2026-09-08&includeManagement=true&managementMonths=0.5&workOrderIds=" + order.ID
 	var ordinaryToken string
 	for _, role := range []string{"ADMIN", "OWNER", "FINANCE", "LEADER", "HR", "USER", "VIEWER"} {
 		t.Run(role, func(t *testing.T) {
@@ -69,21 +69,21 @@ func TestFinanceMemberPayIsOnlyReturnedForAuthorizedAggregateViews(t *testing.T)
 				}
 				authorized := role == "ADMIN" || role == "OWNER" || role == "FINANCE"
 				if authorized && selected == "" {
-					if len(summary.MemberSummaries) != 5 || summary.TotalAmount != 2950 {
+					if len(summary.MemberSummaries) != 5 || summary.TotalAmount != 1550 {
 						t.Fatalf("missing authorized aggregate details: %+v", summary)
 					}
 				} else if _, present := raw["memberSummaries"]; present {
 					t.Fatal("member-pay rows leaked into a personal/restricted response")
 				}
 				if !authorized {
-					want := float64(800)
+					want := float64(400)
 					if role == "USER" {
 						want = 50
 					}
 					if summary.TotalAmount != want {
 						t.Fatalf("forged selection exposed another member's pay: got=%v want=%v", summary.TotalAmount, want)
 					}
-				} else if selected != "" && summary.TotalAmount != 1300 {
+				} else if selected != "" && summary.TotalAmount != 700 {
 					t.Fatalf("selected-member pay differs: %+v", summary)
 				}
 			}
@@ -101,5 +101,9 @@ func TestFinanceMemberPayIsOnlyReturnedForAuthorizedAggregateViews(t *testing.T)
 	response := performJSONRequest(t, router, http.MethodGet, query, ordinaryToken, nil)
 	if response.Code != http.StatusBadRequest {
 		t.Fatalf("unnamed user accessed aggregate finance: %d %s", response.Code, response.Body.String())
+	}
+	response = performJSONRequest(t, router, http.MethodGet, "/api/finance?startDate=2026-09-07&endDate=2026-09-08&includeManagement=true&managementMonths=0.25", ordinaryToken, nil)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("invalid half-month step accepted: %d %s", response.Code, response.Body.String())
 	}
 }

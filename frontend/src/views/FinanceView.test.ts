@@ -80,12 +80,17 @@ describe('finance member compensation table', () => {
     expect(view.textContent).not.toContain('成员酬劳汇总')
   })
 
-  it('opens the range dialog with management pay checked and one month', async () => {
+  it('opens the range dialog with half-month management steps', async () => {
     const view = await mountFinance('ADMIN')
     const button = [...view.querySelectorAll('button')].find(node => node.textContent?.trim() === '选择日期段')!
     button.click()
     await nextTick()
     expect(document.querySelector<HTMLInputElement>('.el-dialog input[type="checkbox"]')?.checked).toBe(true)
-    expect(document.querySelector<HTMLInputElement>('.el-dialog input[role="spinbutton"]')?.value).toBe('1')
+    const input = document.querySelector<HTMLInputElement>('.el-dialog input[role="spinbutton"]')!
+    expect(input.value).toBe('1.0')
+    expect(input.getAttribute('aria-valuemin')).toBe('0.5')
+    document.querySelector<HTMLElement>('.el-dialog .el-input-number__decrease')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await nextTick()
+    expect(input.value).toBe('0.5')
   })
 })

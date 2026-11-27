@@ -60,8 +60,8 @@ func (s *Store) readMonthlySnapshot(conditions types.MonthlyConditions) (Monthly
 	if !conditions.IncludeManagement {
 		snapshot.Conditions.ManagementMonths = 0
 	}
-	if snapshot.Conditions.ManagementMonths < 0 || snapshot.Conditions.ManagementMonths > 12 {
-		return snapshot, monthlyInputErrorf("管理薪酬月份数必须在0至12之间")
+	if !ValidManagementMonths(snapshot.Conditions.ManagementMonths, 12) {
+		return snapshot, monthlyInputErrorf("管理薪酬月份数必须在0至12之间，且为0.5个月的整数倍")
 	}
 	snapshot.Conditions.WorkOrderIDs = cleanedStringSlice(conditions.WorkOrderIDs)
 	sort.Strings(snapshot.Conditions.WorkOrderIDs)

@@ -397,7 +397,7 @@ function uniqueWorkOrders(orders: WorkOrder[]) {
         </el-form-item>
         <el-checkbox v-model="draftSummaryIncludeManagement">包含每月项目管理薪酬</el-checkbox>
         <el-form-item v-if="draftSummaryIncludeManagement" label="项目管理薪酬月数" class="management-months-field">
-          <el-input-number v-model="draftSummaryManagementMonths" :min="1" :max="24" :step="1" :precision="0" />
+          <el-input-number v-model="draftSummaryManagementMonths" :min="0.5" :max="24" :step="0.5" :precision="1" step-strictly />
         </el-form-item>
       </el-form>
       <template #footer>

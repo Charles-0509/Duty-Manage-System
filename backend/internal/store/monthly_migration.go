@@ -28,7 +28,8 @@ type MonthlyMigrationResult struct {
 
 type legacyFinanceSource struct {
 	ID, CreatedAt, StartDate, EndDate, Month, OrderIDs string
-	IncludeManagement, ManagementMonths                int
+	IncludeManagement                                  int
+	ManagementMonths                                   float64
 	ExcelName, CSVName                                 string
 	Excel, CSV                                         []byte
 	ExcelSHA, CSVSHA                                   string
@@ -71,7 +72,7 @@ func MigrateMonthlyReports(path string, template []byte) (MonthlyMigrationResult
 		return result, nil
 	}
 	if version == 5 {
-		return migrateMonthlyOutputs(db,result)
+		return migrateMonthlyOutputs(db, result)
 	}
 	if version != 4 {
 		return result, fmt.Errorf("学期库版本%d不在本次迁移范围", version)

@@ -6,7 +6,7 @@ type MonthlyConditions struct {
 	EndDate           string   `json:"endDate"`
 	WorkOrderIDs      []string `json:"workOrderIds"`
 	IncludeManagement bool     `json:"includeManagement"`
-	ManagementMonths  int      `json:"managementMonths"`
+	ManagementMonths  float64  `json:"managementMonths"`
 }
 
 type MonthlyReportRequest struct {
