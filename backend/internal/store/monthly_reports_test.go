@@ -120,6 +120,15 @@ func TestMonthlyVersionsKeepSourcesUntilExplicitRefresh(t *testing.T) {
 	if draft.OriginalTotal != "1500.00" || draft.Unallocated != "0.00" {
 		t.Fatalf("draft: %+v", draft)
 	}
+	secondPreview, err := s.PreviewMonthlyReport(conditions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := s.CreateMonthlyReport(types.MonthlyReportRequest{MonthlyConditions: conditions, TargetTotal: "2300.00", SourceHash: secondPreview.SourceHash})
+	if err != nil || second.Report.ID != draft.Report.ID || second.Version.Number != 2 {
+		t.Fatalf("new month draft did not append to existing report: %+v, %v", second, err)
+	}
+	draft = second
 	_, err = s.UpdateWorkOrder(order.ID, types.SaveWorkOrderRequest{Title: "更正的工单", BelongingMonth: "2026-09", WorkSessions: []types.WorkSession{{Date: "2026-09-10", WorkerName: "月报值班员", Duration: 50}}})
 	if err != nil {
 		t.Fatal(err)

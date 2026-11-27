@@ -376,12 +376,6 @@ func (s *Store) CreateMonthlyReport(request types.MonthlyReportRequest) (types.M
 	if errors.Is(err, sql.ErrNoRows) {
 		reportID = uuid.NewString()
 		_, err = tx.Exec(`INSERT INTO monthly_reports(id,output_month) VALUES(?,?)`, reportID, snapshot.Conditions.OutputMonth)
-	} else if err == nil && parent != "" {
-		var status string
-		err = tx.QueryRow(`SELECT status FROM monthly_report_versions WHERE id=?`, parent).Scan(&status)
-		if err == nil && status != "legacy" {
-			return types.MonthlyReportView{}, ErrMonthlyConflict
-		}
 	}
 	if err != nil {
 		return types.MonthlyReportView{}, err
