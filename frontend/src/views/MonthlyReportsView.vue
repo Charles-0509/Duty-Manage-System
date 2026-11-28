@@ -233,20 +233,6 @@ async function download(kind: string, sourceId?: string) {
   } catch (error) { await showError(error) } finally { busy.value = false }
 }
 
-async function downloadAll() {
-  if (!detail.value) return
-  if (canEdit.value && (unsavedAllocation.value || pendingConditions.value)) { ElMessage.warning('请先保存调整，下载使用已保存的版本'); return }
-  const reportId = detail.value.report.id
-  const versionId = detail.value.version.id
-  busy.value = true
-  try {
-    if (downloadKinds.value.length < 3 && canGenerate.value) adopt(await generateMonthlyReport(reportId, versionId))
-    const files = await Promise.all(['labor', 'work-study', 'records'].map(kind => downloadMonthlyFile(reportId, versionId, kind)))
-    ElMessage.info('将分别下载3个文件；若浏览器拦截，请允许本站自动下载多个文件')
-    for (const file of files) downloadBlob(file.blob, file.filename)
-  } catch (error) { await showError(error) } finally { busy.value = false }
-}
-
 function orderDates(order: WorkOrder) {
   const dates = order.workSessions.map(session => session.date).sort()
   return dates.length ? `${dates[0]} 至 ${dates.at(-1)}` : '无在册成员工时'
@@ -280,8 +266,8 @@ onMounted(async () => {
       </div>
       <div class="toolbar-actions">
         <el-button v-if="!detail" :loading="busy" :disabled="archived" @click="getPreview">获取实际应发明细</el-button>
-        <el-button v-if="canEdit" type="primary" :loading="busy" :disabled="!current" @click="generate">{{ detail ? '重新分配（使用冻结来源）' : '生成草稿' }}</el-button>
-        <el-button v-if="detail && canEdit" :loading="busy" @click="refreshSource">刷新来源并创建新版本</el-button>
+        <el-button v-if="canEdit" type="primary" :loading="busy" :disabled="!current" @click="generate">{{ detail ? '仅重新分配' : '生成草稿' }}</el-button>
+        <el-button v-if="detail && canEdit" :loading="busy" @click="refreshSource">获取新数据并分配</el-button>
         <el-button v-if="canRevise" :loading="busy" @click="revise">创建新修订</el-button>
         <el-button v-if="canStartFromHistory" :loading="busy" @click="startFromHistory">以新来源创建本月草稿</el-button>
       </div>
@@ -331,7 +317,6 @@ onMounted(async () => {
       <div v-if="canEdit && detail.version.id" class="toolbar-actions"><el-button :loading="busy" @click="check">预检查</el-button><el-button type="primary" :loading="busy" @click="finalize">定稿并冻结报表</el-button><el-button type="danger" plain :loading="busy" @click="removeDraft">删除草稿</el-button></div>
       <div v-if="detail.version.id" class="toolbar-actions">
         <el-button v-if="canGenerate" :loading="busy" @click="generateFiles">生成/更新报表</el-button>
-        <el-button v-if="canGenerate || downloadKinds.length === 3" type="primary" :loading="busy" @click="downloadAll">下载全部报表（3个文件）</el-button>
         <el-button v-for="kind in downloadKinds" :key="kind" :loading="busy" @click="download(kind)">{{ fileLabels[kind] }}</el-button>
       </div>
       <div v-if="detail.sources?.some(source => source.legacy && (source.hasExcel || source.hasCsv))" class="legacy-sources"><h4>历史财务原件</h4><div v-for="source in detail.sources.filter(item => item.legacy && (item.hasExcel || item.hasCsv))" :key="source.id" class="source-row"><span>{{ source.startDate }} 至 {{ source.endDate }} · {{ source.createdAt }}</span><div><el-button v-if="source.hasExcel" text @click="download('finance', source.id)">原Excel</el-button><el-button v-if="source.hasCsv" text @click="download('finance-csv', source.id)">原CSV</el-button></div></div></div>
